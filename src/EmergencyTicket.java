@@ -1,0 +1,74 @@
+import java.time.*;
+
+public class EmergencyTicket {
+    private final String location;
+    private final LocalDate date;
+    private final LocalTime time;
+    private final String type;
+    private final String severity;
+    private final int numOfPatients;
+    private EmergencyStatus emergencyStatus;
+
+
+    public EmergencyTicket(String location, String type, String severity, int numOfPatients) {
+        this.location = location;
+        this.type = type;
+        this.severity = severity;
+        this.numOfPatients = numOfPatients;
+
+
+        this.date = LocalDate.now();
+        this.time = LocalTime.now();
+        this.emergencyStatus = EmergencyStatus.Reported;
+    }
+
+
+    public String getLocation() {
+        return location;
+    }
+
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+
+    public LocalTime getTime() {
+        return time;
+    }
+
+
+    public String getType() {
+        return type;
+    }
+
+
+    public String getSeverity() {
+        return severity;
+    }
+
+
+    public int getNumOfPatients() {
+        return numOfPatients;
+    }
+
+
+    public EmergencyStatus getEmergencyStatus() {
+        return emergencyStatus;
+    }
+
+
+    public void setEmergencyStatus(EmergencyStatus emergencyStatus) {
+        this.emergencyStatus = emergencyStatus;
+    }
+
+
+    @Override
+    public String toString() {
+        return "EmergencyTicket [location=" + location + ", date=" + date + ", time=" + time + ", type=" + type
+                + ", severity=" + severity + ", numOfPatients=" + numOfPatients + ", emergencyStatus=" + emergencyStatus + "]";
+    }
+
+    
+
+}
