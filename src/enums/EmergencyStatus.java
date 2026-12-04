@@ -1,3 +1,4 @@
+package enums;
 public enum EmergencyStatus {
     Reported,
     Verified,
@@ -6,5 +7,5 @@ public enum EmergencyStatus {
     Resolved,
     Closed
 
-    
+
 }

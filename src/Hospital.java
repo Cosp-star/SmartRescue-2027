@@ -1,4 +1,4 @@
-public class Hospital {
+public class Hospital extends Identifier{
     private String name;
     private int availableBeds;
     private int emergencyCapacity;
@@ -8,13 +8,14 @@ public class Hospital {
      int availableBeds,
      int emergencyCapacity,
      String medicalSpecialty){
+        super();
         this.name = name;
         this.availableBeds = availableBeds;
         this.emergencyCapacity = emergencyCapacity;
         this.medicalSpecialty = medicalSpecialty;
      }
 
-    public String getName() {
+    public String getName(){
         return name;
     }
 
@@ -51,6 +52,6 @@ public class Hospital {
         return "Hospital [name=" + name + ", availableBeds=" + availableBeds + ", emergencyCapacity="
                 + emergencyCapacity + ", medicalSpecialty=" + medicalSpecialty + "]";
     }
-
      
+    
 }

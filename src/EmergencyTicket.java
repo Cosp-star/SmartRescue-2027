@@ -1,6 +1,8 @@
 import java.time.*;
 
-public class EmergencyTicket {
+import enums.EmergencyStatus;
+
+public class EmergencyTicket extends Identifier{
     private final String location;
     private final LocalDate date;
     private final LocalTime time;
@@ -11,6 +13,7 @@ public class EmergencyTicket {
 
 
     public EmergencyTicket(String location, String type, String severity, int numOfPatients) {
+        super();
         this.location = location;
         this.type = type;
         this.severity = severity;
@@ -33,7 +36,7 @@ public class EmergencyTicket {
     }
 
 
-    public LocalTime getTime() {
+    public LocalTime getTime(){
         return time;
     }
 
