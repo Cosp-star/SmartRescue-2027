@@ -1,16 +1,16 @@
 import java.util.ArrayList;
 
 import enums.EmergencyStatus;
-import errors.StatusChangeError;
+import errors.StatusChangeException;
 
-public class Ambulance {
+public class Ambulance extends Identifier{
     private Boolean available;
     private ArrayList<Hospital> hospitals;
     private String location;
     private EmergencyTicket ticket;
 
     
-    public Ambulance(Boolean available, ArrayList<Hospital> hospitals, String location, EmergencyTicket ticket) {
+    public Ambulance(boolean available, ArrayList<Hospital> hospitals, String location, EmergencyTicket ticket) {
         super();
         this.available = available;
         this.hospitals = hospitals;
@@ -18,10 +18,10 @@ public class Ambulance {
         this.ticket = ticket;
     }
     
-    public Boolean getAvailable() {
+    public boolean getAvalability() {
         return available;
     }
-    public void setAvailable(Boolean available) {
+    public void setAvalability(boolean available) {
         this.available = available;
     }
     public ArrayList<Hospital> getHospitals() {
@@ -45,12 +45,21 @@ public class Ambulance {
     public void unassignTicket() {
         this.ticket = null;
     }
-    public void changeEmergencyStatus(EmergencyStatus status) throws StatusChangeError{
-        if (status.ordinal() == 2 || status.ordinal() == 3){
-            ticket.setEmergencyStatus(status);
+    public void changeEmergencyStatus(EmergencyStatus status) throws StatusChangeException{
+        try{
+            if (status == EmergencyStatus.Responding || status == EmergencyStatus.On_Scene){
+                if (status == EmergencyStatus.Responding && ticket.getEmergencyStatus() == EmergencyStatus.On_Scene){
+                    // "no going backwards" check
+                    throw new StatusChangeException("Cannot change emergency status from 'On scene' to 'Responding' ");
+                }
+                ticket.setEmergencyStatus(status);
+            }
+            else{
+                throw new StatusChangeException("can only change emergency status to the following:\n Responding, On_Scene");
+            }
         }
-        else{
-            throw new StatusChangeError("can only change emergency status to the following:\n Responding, On_Scene");
+        catch (NullPointerException e){
+            System.err.println("ambulance does not have a Ticket assigned.");
         }
     }
 

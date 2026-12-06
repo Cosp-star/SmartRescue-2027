@@ -25,6 +25,19 @@ public class EmergencyTicket extends Identifier{
         this.emergencyStatus = EmergencyStatus.Reported;
     }
 
+    public EmergencyTicket(String location, LocalDate date, LocalTime time, String type, String severity,
+            int numOfPatients, EmergencyStatus emergencyStatus) {
+        this.location = location;
+        this.date = date;
+        this.time = time;
+        this.type = type;
+        this.severity = severity;
+        this.numOfPatients = numOfPatients;
+        this.emergencyStatus = emergencyStatus;
+    }
+
+
+
 
     public String getLocation() {
         return location;
