@@ -266,6 +266,14 @@ public class Management {
             throw new StatusChangeException("Cannot change status from "+ current_status + " to "+ status);
         }
 
+        if (status == EmergencyStatus.Closed){
+            for(Ambulance a: ambulances){
+                if (a.getTicket().equals(ticket)){
+                    a.unassignTicket();
+                }
+            }
+        }
+
         ticket.setEmergencyStatus(status);
     }
 
@@ -315,9 +323,44 @@ public class Management {
         System.out.println("------------------------------------------------------");
     }
     
+    public void displayAmbulances(){
+        System.out.println("------------------------------------------------------");
+        System.out.println("------------  Current Available Ambulances  ----------------\n\n\n\n");
+        for (Ambulance ambulance: ambulances){
+            if(!ambulance.getAvalability()) continue;
 
+            System.out.println(ambulance.toString() + '\n');
+        }
+        System.out.println("------------------------------------------------------");
+    }
 
+    public ArrayList<Ambulance> identifyAvailableAmbulances(){
+        ArrayList<Ambulance> available = new ArrayList<Ambulance>;
 
+        for (Ambulance ambulance: ambulances){
+            if (ambulance.getAvalability()) available.add(ambulance);
+        }
+        return available;
+    }
+
+    public void removeTicket(int ID){
+        tickets.removeIf(ticket -> ticket.getID() == ID);
+    }
+    public void removeHospital(int ID){
+        hospitals.removeIf(hosptal -> hosptal.getID() == ID);
+    }
+    public void removeAmbulance(int ID){
+        ambulances.removeIf(ambulance -> ambulance.getID() == ID);
+    }
+    public void addTicket(EmergencyTicket ticket){
+        tickets.add(ticket);
+    }
+    public void addHospital(Hospital hospital){
+        hospitals.add(hospital);
+    }
+    public void addAmbulance(Ambulance ambulance){
+        ambulances.add(ambulance);
+    }
 
      // ---------------------------------------------------------
     
