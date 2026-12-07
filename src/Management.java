@@ -273,6 +273,7 @@ public class Management {
             for(Ambulance a: ambulances){
                 if (a.getTicket().equals(ticket)){
                     a.unassignTicket();
+                    a.setAvalability(true);
                 }
             }
         }
@@ -280,8 +281,12 @@ public class Management {
         ticket.setEmergencyStatus(status);
     }
 
-    public void assignTicketToAmbulance(int ambulanceId, EmergencyTicket t){
+    public void assignTicketToAmbulance(int ambulanceId, EmergencyTicket t)throws Exception{
         Ambulance ambulance = findAmbulanceById(ambulanceId);
+        if(ambulance.getAvalability()){
+            ambulance.setAvalability(false);
+        }
+        else{throw new Exception("Ambulance is unavailable.");}
         if(ambulance.getTicket() != null) System.err.println("Warning: ambulance already contains a ticket:" + ambulance.getTicket() + "overwriting...");
         ambulance.assignTicket(t);
     }
@@ -294,10 +299,13 @@ public class Management {
         return;
         }
 
+
         for(EmergencyTicket ticket : tickets){
 
             // skips the ticket being verified
             if (ticket.getID() == ticketId) continue;
+            // stops verifying a duplicate report from closing the original when an ambulance is already handling it
+            if (ticket.getEmergencyStatus() != EmergencyStatus.Reported) continue;
 
             String location = normalize(ticket.getLocation());
             String type = normalize(ticket.getType());
@@ -338,7 +346,7 @@ public class Management {
     }
 
     public ArrayList<Ambulance> identifyAvailableAmbulances(){
-        ArrayList<Ambulance> available = new ArrayList<Ambulance>;
+        ArrayList<Ambulance> available = new ArrayList<Ambulance>();
 
         for (Ambulance ambulance: ambulances){
             if (ambulance.getAvalability()) available.add(ambulance);
