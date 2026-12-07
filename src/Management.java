@@ -1,7 +1,10 @@
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 import enums.EmergencyStatus;
@@ -362,6 +365,95 @@ public class Management {
         ambulances.add(ambulance);
     }
 
+
+    private void writeHospitals(String filepath) {
+    try (PrintWriter writer = new PrintWriter(new FileWriter(filepath))) {
+        writer.println("# Exported " + LocalDateTime.now().withNano(0));
+        writer.println("# name,availableBeds,emergencyCapacity,medicalSpecialty");
+
+        for (Hospital h : hospitals) {
+            writer.println(toField(h.getName()) + "," + h.getAvailableBeds() + ","
+                    + h.getEmergencyCapacity() + "," + toField(h.getMedicalSpecialty()));
+        }
+    } catch (IOException e) {
+        System.err.println("Error writing file " + filepath + ": " + e.getMessage());
+    }
+}
+
+private void writeTickets(String filepath) {
+    try (PrintWriter writer = new PrintWriter(new FileWriter(filepath))) {
+        writer.println("# Exported " + LocalDateTime.now().withNano(0));
+        writer.println("# location,type,severity,numOfPatients");
+
+        for (EmergencyTicket t : tickets) {
+            String line = toField(t.getLocation()) + "," + toField(t.getType()) + ","
+                    + toField(t.getSeverity()) + "," + t.getNumOfPatients();
+
+            if (t.getEmergencyStatus() == EmergencyStatus.Closed) {
+                // starts with '#', so it stays in the file as a record but is skipped when read back
+                writer.println("# CLOSED: " + line);
+            } else {
+                writer.println(line);
+            }
+        }
+    } catch (IOException e) {
+        System.err.println("Error writing file " + filepath + ": " + e.getMessage());
+    }
+}
+
+private void writeAmbulances(String filepath, ArrayList<EmergencyTicket> openTickets) {
+    // IDs start again from 0 on the next run. Hospitals are read first, then tickets,
+    // so the open ticket at position i will get the ID (number of hospitals + i).
+    int firstTicketId = hospitals.size();
+
+    try (PrintWriter writer = new PrintWriter(new FileWriter(filepath))) {
+        writer.println("# Exported " + LocalDateTime.now().withNano(0));
+        writer.println("# available,hospitals,location,ticketId");
+
+        for (Ambulance a : ambulances) {
+            ArrayList<String> names = new ArrayList<>();
+            if (a.getHospitals() != null) {
+                for (Hospital h : a.getHospitals()) {
+                    names.add(toField(h.getName()));
+                }
+            }
+            String hospitalNames = String.join(";", names);
+
+            // empty when the ambulance has no ticket, or its ticket was closed or removed
+            String ticketId = "";
+            int index = openTickets.indexOf(a.getTicket());
+            if (index != -1) {
+                ticketId = String.valueOf(firstTicketId + index);
+            }
+
+            writer.println(a.getAvalability() + "," + hospitalNames + ","
+                    + toField(a.getLocation()) + "," + ticketId);
+        }
+    } catch (IOException e) {
+        System.err.println("Error writing file " + filepath + ": " + e.getMessage());
+    }
+}
+
+    public void outputLogs(String hospitalPath, String ticketPath, String ambulancePath) {
+    // closed tickets are not carried over to the next day
+    ArrayList<EmergencyTicket> openTickets = new ArrayList<>();
+    for (EmergencyTicket ticket : tickets) {
+        if (ticket.getEmergencyStatus() != EmergencyStatus.Closed) {
+            openTickets.add(ticket);
+        }
+    }
+
+    writeHospitals(hospitalPath);
+    writeTickets(ticketPath);
+    writeAmbulances(ambulancePath, openTickets);
+}
+
+
+// a comma, semicolon or line break inside a value would break the file when it is read back
+private String toField(String s) {
+    if (s == null) return "";
+    return s.replaceAll("[,;\\r\\n]", " ").replaceAll("\\s+", " ").trim();
+}
      // ---------------------------------------------------------
     
 }
